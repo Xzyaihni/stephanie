@@ -75,6 +75,7 @@ use crate::{
         OnChangeInfo,
         OnConnectInfo,
         CustomizationInfo,
+        colors::srgb_to_linear,
         palettes::Palette,
         scripts_container::ScriptIndex,
         items_info::ScriptsContainer,
@@ -920,7 +921,7 @@ impl GameState
                             | MemoryTypeFilter::HOST_SEQUENTIAL_WRITE,
                         ..Default::default()
                     },
-                    palette.0.into_iter()
+                    palette.0.into_iter().map(srgb_to_linear)
                 ).unwrap();
 
                 let buffer = Buffer::new_slice::<f32>(

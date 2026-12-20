@@ -362,12 +362,18 @@ pub fn draw(
         {
             let render = entities.render(entity).unwrap();
 
+            let palette_descriptor_set = palettes.palette_of(info, shaders.default_shaded, 0, render.mix);
+
+            info.current_sets = vec![palette_descriptor_set];
+
             render.draw(info, OutlinedInfo::new(
                 render.mix,
                 Default::default(),
                 animation
             ));
         });
+
+        info.current_sets.clear();
     }
 
     if !shaded_renders.is_empty()
@@ -477,6 +483,10 @@ pub fn draw(
     {
         let render = entities.render(entity).unwrap();
 
+        let palette_descriptor_set = palettes.palette_of(info, shaders.default_shaded, 0, render.mix);
+
+        info.current_sets = vec![palette_descriptor_set];
+
         let outline = OutlinedInfo::new(
             render.mix,
             render.outlined,
@@ -485,6 +495,8 @@ pub fn draw(
 
         render.draw(info, outline);
     });
+
+    info.current_sets.clear();
 
     info.bind_pipeline(shaders.ui);
 
