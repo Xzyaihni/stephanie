@@ -1435,7 +1435,7 @@ impl MainMenu
 
         add_padding_vertical(panel, 0.008.into());
 
-        let hair_colors_count = ui_info.palettes.len();
+        let hair_colors_count = ui_info.palettes.iter().filter(|x| x.is_player_color).count();
 
         let per_row = 5;
 
@@ -1461,9 +1461,22 @@ impl MainMenu
         let mut hovered_button = None;
 
         let mut palette_panel = None;
+
+        let mut palette_index = 0;
+
         (0..hair_colors_count).for_each(|index|
         {
-            let color = ColorPalette(index as u32);
+            let color = ColorPalette(palette_index);
+
+            palette_index += 1;
+
+            if palette_index as usize != hair_colors_count
+            {
+                while !ui_info.palettes[palette_index as usize].is_player_color
+                {
+                    palette_index += 1;
+                }
+            }
 
             if index == 0
             {

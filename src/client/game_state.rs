@@ -908,7 +908,7 @@ impl GameState
             let palettes_buffers = info.palettes.into_iter().map(|palette|
             {
                 // 3 floats per color
-                let elements = palette.0.len() * 3;
+                let elements = palette.colors.len() * 3;
 
                 let staging_buffer = Buffer::from_iter(
                     allocator.clone(),
@@ -921,7 +921,7 @@ impl GameState
                             | MemoryTypeFilter::HOST_SEQUENTIAL_WRITE,
                         ..Default::default()
                     },
-                    palette.0.into_iter().map(srgb_to_linear)
+                    palette.colors.into_iter().map(srgb_to_linear)
                 ).unwrap();
 
                 let buffer = Buffer::new_slice::<f32>(

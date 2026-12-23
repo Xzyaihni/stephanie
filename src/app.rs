@@ -66,7 +66,9 @@ use crate::{
         Crafts,
         CustomizationInfo,
         loot::*,
+        colors::{rgb_u8_to_f32, parse_hex_color},
         scripts_container::server_info_primitives,
+        palettes::{Palette, PaletteRawInfo},
         tilemap::TileLoot,
         furnitures_info::FurnitureLoot,
         enemies_info::EnemyScripts,
@@ -491,10 +493,27 @@ impl YanyaApp for App
                 panic!("error opening palettes file: {err}")
             });
 
-            serde_json::from_reader(file).unwrap_or_else(|err|
+            let palettes_raw: Vec<PaletteRawInfo> = serde_json::from_reader(file).unwrap_or_else(|err|
             {
                 panic!("error reading palettes file: {err}")
-            })
+            });
+
+            palettes_raw.into_iter().map(|palette_raw|
+            {
+                Palette{
+                    colors: palette_raw.colors.into_iter().map(|hex_color|
+                    {
+                        rgb_u8_to_f32(parse_hex_color(&hex_color).unwrap_or_else(||
+                        {
+                            eprintln!("error parsing {hex_color} as a hex color (in {}), using black", palette_raw.name);
+
+                            [0; 3]
+                        }))
+                    }).collect(),
+                    name: palette_raw.name,
+                    is_player_color: palette_raw.is_player_color
+                }
+            }).collect()
         };
 
         let init_info = ClientInitInfo{

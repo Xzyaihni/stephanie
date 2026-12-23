@@ -21,6 +21,51 @@ pub fn srgb_to_linear(x: [f32; 3]) -> [f32; 3]
     x.map(f)
 }
 
+pub fn parse_hex_color(s: &str) -> Option<[u8; 3]>
+{
+    if s.len() != 6
+    {
+        return None;
+    }
+
+    let parse_nibble = |c: char| -> Option<u8>
+    {
+        let digit = c as u32 - b'0' as u32;
+
+        (digit < 16).then_some(digit as u8)
+    };
+
+    let parse_hex_byte = |b: &str| -> Option<u8>
+    {
+        assert_eq!(b.len(), 2);
+
+        let mut b = b.chars();
+
+        let high = parse_nibble(b.next().unwrap())?;
+        let low = parse_nibble(b.next().unwrap())?;
+
+        let byte = (high << 4) | low;
+
+        Some(byte)
+    };
+
+    let r = parse_hex_byte(&s[0..2])?;
+    let g = parse_hex_byte(&s[2..4])?;
+    let b = parse_hex_byte(&s[4..6])?;
+
+    Some([r, g, b])
+}
+
+pub fn rgb_f32_to_u8(values: [f32; 3]) -> [u8; 3]
+{
+    values.map(|x: f32| (x.clamp(0.0, 1.0) * u8::MAX as f32) as u8)
+}
+
+pub fn rgb_u8_to_f32(values: [u8; 3]) -> [f32; 3]
+{
+    values.map(|x: u8| x as f32 / u8::MAX as f32)
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Laba
 {
@@ -87,14 +132,7 @@ impl From<Lab> for Rgb<u8>
     {
         let rgb = Rgb::from(value);
 
-        let inner: Vec<u8> = rgb.0.into_iter().map(|x: f32|
-        {
-            (x.clamp(0.0, 1.0) * u8::MAX as f32) as u8
-        }).collect();
-
-        let inner: [u8; 3] = inner.try_into().unwrap();
-
-        Rgb::from(inner)
+        Rgb::from(rgb_f32_to_u8(rgb.0))
     }
 }
 
